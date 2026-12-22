@@ -17,6 +17,7 @@ import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import com.amsva.screenrecorder.launch.QuickStartActivity
 import com.amsva.screenrecorder.recorder.Recorder
 import com.amsva.screenrecorder.recorder.RecorderState
 import com.amsva.screenrecorder.recorder.RecordingResult
@@ -94,6 +95,22 @@ object Device {
             shell("cmd statusbar collapse")
             SystemClock.sleep(1_000)
         }
+        allowCapture()
+    }
+
+    /** Adds the tile and opens Quick Settings once, so System UI sets it up early. */
+    fun addTile() {
+        shell("cmd statusbar add-tile $tile")
+        shell("cmd statusbar expand-settings")
+        SystemClock.sleep(3_000)
+        shell("cmd statusbar collapse")
+    }
+
+    /** Opens what the tile opens, over whatever is on screen. */
+    fun startRecordingOverTheScreen() {
+        context.startActivity(
+            Intent(context, QuickStartActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
         allowCapture()
     }
 

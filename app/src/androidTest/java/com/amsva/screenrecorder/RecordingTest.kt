@@ -26,6 +26,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -64,6 +65,10 @@ class RecordingTest {
 
     companion object {
         // Added once, as a user would add it.
+        @BeforeClass
+        @JvmStatic
+        fun addTile() = Device.addTile()
+
         @AfterClass
         @JvmStatic
         fun removeTile() = Device.removeTile()
@@ -117,7 +122,7 @@ class RecordingTest {
 
     @Test
     fun aRecordingStartedDuringACallIsSavedAfterTheCallEnds() {
-        duringAPhoneCall { Device.startRecordingFromTile() }
+        duringAPhoneCall { Device.startRecordingOverTheScreen() }
 
         // Android 16 asks whether to stop sharing the screen after such a call.
         val asked = Device.ui.wait(Until.hasObject(By.text("Stop sharing")), 5_000)
