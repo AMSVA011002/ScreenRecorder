@@ -37,6 +37,11 @@ tap() {
     adb shell input tap $point
 }
 
+# The emulator can be busy right after the tests; wait until Android answers.
+for _ in $(seq 1 60); do
+    adb shell service check package 2>/dev/null | grep -q ': found' && break
+    sleep 2
+done
 adb install -r "$apk"
 adb shell pm grant "$app" android.permission.RECORD_AUDIO
 sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')

@@ -17,6 +17,8 @@ measurements=$(grep -o 'DeviceTest: .*' logcat.txt | sed 's/^DeviceTest: //' | a
 if ! bash scripts/smoke-release.sh >smoke.log 2>&1; then
     status=1
     echo "::error title=Release APK check::$(tail -n 20 smoke.log | awk '{printf "%s%%0A", $0}')"
+    crashes=$(adb logcat -d | grep -E 'FATAL EXCEPTION|WATCHDOG KILLING|>>> .* <<<' | tail -n 15)
+    echo "::error title=Crashes on the emulator::$(awk '{printf "%s%%0A", $0}' <<<"${crashes:-none logged}")"
 fi
 grep '^::notice' smoke.log
 exit "$status"

@@ -81,13 +81,15 @@ object Device {
     /** Taps the Quick Settings tile, the way to start without leaving a call. */
     fun startRecordingFromTile() {
         shell("cmd statusbar add-tile $tile")
-        // System UI needs a moment to set up a new tile: tap again if it was not ready.
+        // A newly added tile can miss a tap while System UI is setting it up.
         for (attempt in 1..3) {
             shell("cmd statusbar expand-settings")
             SystemClock.sleep(2_000)
-            shell("cmd statusbar click-tile $tile")
+            tap(By.text(context.getString(R.string.tile_record)))
             if (ui.wait(Until.hasObject(By.res("android", "button1")), 10_000)) break
             report("no consent dialog after tile tap $attempt")
+            shell("cmd statusbar collapse")
+            SystemClock.sleep(1_000)
         }
         allowCapture()
     }
