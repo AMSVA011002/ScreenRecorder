@@ -17,6 +17,7 @@ import com.amsva.screenrecorder.recorder.RecorderState
 import com.amsva.screenrecorder.recorder.RecordingOptions
 import com.amsva.screenrecorder.recorder.RecordingResult
 import org.junit.After
+import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -53,8 +54,15 @@ class RecordingTest {
             Device.waitUntil("the recorder to stop") { Recorder.state.value == RecorderState.Idle }
         }
         shell("settings delete secure enabled_accessibility_services")
-        Device.removeTile()
+        shell("cmd statusbar collapse")
         RecordingStore.list(context).forEach { RecordingStore.delete(context, it.uri) }
+    }
+
+    companion object {
+        // Added once, as a user would add it.
+        @AfterClass
+        @JvmStatic
+        fun removeTile() = Device.removeTile()
     }
 
     @Test

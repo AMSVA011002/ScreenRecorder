@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.util.Log
 import com.amsva.screenrecorder.R
 import com.amsva.screenrecorder.recorder.Recorder
 import com.amsva.screenrecorder.recorder.RecorderService
@@ -15,12 +16,15 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
+private const val TAG = "RecordTile"
+
 /** Start and stop recording from Quick Settings, even in the middle of a call. */
 class RecordTileService : TileService() {
     private val scope = MainScope()
     private var listening: Job? = null
 
     override fun onStartListening() {
+        Log.d(TAG, "Listening")
         listening?.cancel()
         listening = scope.launch { Recorder.state.collect { render(it) } }
     }
@@ -36,6 +40,7 @@ class RecordTileService : TileService() {
 
     @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
+        Log.d(TAG, "Clicked while ${Recorder.state.value}")
         when (Recorder.state.value) {
             is RecorderState.Recording -> RecorderService.stop(this)
             RecorderState.Idle -> {

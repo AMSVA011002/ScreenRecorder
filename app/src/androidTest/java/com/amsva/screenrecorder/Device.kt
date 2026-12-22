@@ -94,7 +94,6 @@ object Device {
 
     fun removeTile() {
         shell("cmd statusbar remove-tile $tile")
-        shell("cmd statusbar collapse")
     }
 
     private fun allowCapture() {

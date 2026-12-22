@@ -67,7 +67,13 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
       - name: Build before booting the emulator
-        run: ./gradlew assembleDebug assembleRelease assembleDebugAndroidTest
+        id: build
+        shell: bash
+        run: ./gradlew --stacktrace assembleDebug assembleRelease assembleDebugAndroidTest 2>&1 | tee build.log
+
+      - name: Explain build failure
+        if: failure() && steps.build.outcome == 'failure'
+        run: bash scripts/ci-annotate.sh build.log
 
       - name: Enable KVM
         run: |
