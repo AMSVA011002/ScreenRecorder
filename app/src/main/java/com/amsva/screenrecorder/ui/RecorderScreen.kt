@@ -269,11 +269,7 @@ private fun RecordControl(state: RecorderState, onRecord: () -> Unit, onStop: ()
             }
         }
         if (recording != null) {
-            Text(
-                elapsedTime(recording.startedAtElapsedMs),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Medium,
-            )
+            RecordingTimer(recording.startedAtElapsedMs)
             Text(stringResource(R.string.status_recording), color = RecordRed)
         } else {
             val status = when (state) {
@@ -290,16 +286,23 @@ private fun RecordControl(state: RecorderState, onRecord: () -> Unit, onStop: ()
     }
 }
 
+// Its own composable, so that only the digits redraw as time passes.
 @Composable
-private fun elapsedTime(startedAtElapsedMs: Long): String {
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+private fun RecordingTimer(startedAtElapsedMs: Long) {
+    var elapsed by remember(startedAtElapsedMs) {
+        mutableLongStateOf(SystemClock.elapsedRealtime() - startedAtElapsedMs)
+    }
     LaunchedEffect(startedAtElapsedMs) {
         while (true) {
-            now = SystemClock.elapsedRealtime()
-            delay(250)
+            elapsed = SystemClock.elapsedRealtime() - startedAtElapsedMs
+            delay(1_000 - elapsed % 1_000)
         }
     }
-    return formatDuration(now - startedAtElapsedMs)
+    Text(
+        formatDuration(elapsed),
+        style = MaterialTheme.typography.displaySmall,
+        fontWeight = FontWeight.Medium,
+    )
 }
 
 @Composable
