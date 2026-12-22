@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Screen Recorder</string>
+
+    <string name="record_start">Start recording</string>
+    <string name="record_stop">Stop recording</string>
+    <string name="status_idle">Tap to record</string>
+    <string name="status_starting">Starting…</string>
+    <string name="status_recording">Recording</string>
+    <string name="status_saving">Saving…</string>
+
+    <string name="section_audio">Audio</string>
+    <string name="option_device_audio">Device audio</string>
+    <string name="option_device_audio_hint">Sound from videos, music and games</string>
+    <string name="option_microphone">Microphone</string>
+    <string name="option_microphone_hint">Your voice, and the caller on speaker</string>
+
+    <string name="section_calls">Calls</string>
+    <string name="call_access_on">Call recording is ready</string>
+    <string name="call_access_on_hint">Use speaker mode during the call so the other person is recorded.</string>
+    <string name="call_access_off">Call recording is off</string>
+    <string name="call_access_off_hint">Android mutes the microphone for other apps during calls. Turn on call access to record them.</string>
+    <string name="call_access_enable">Turn on</string>
+    <string name="call_access_restricted_hint">If Android says “Restricted setting”, open App info, tap ⋮, choose “Allow restricted settings”, then turn it on again.</string>
+    <string name="call_access_dialog_title">Turn on call access</string>
+    <string name="call_access_dialog_text">Android only lets an app hear the microphone during a call if it has an accessibility service. This one does nothing else: it can\'t read your screen, and this app has no internet permission.\n\nOn the next screen, open “Screen Recorder call access” and switch it on.</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_app_info">App info</string>
+
+    <string name="section_recordings">Recordings</string>
+    <string name="recordings_empty">Your recordings will appear here and in your gallery.</string>
+    <string name="action_play">Play</string>
+    <string name="action_share">Share</string>
+    <string name="action_delete">Delete</string>
+    <string name="delete_title">Delete recording?</string>
+    <string name="delete_text">%1$s will be removed from your phone.</string>
+
+    <string name="result_saved">Recording saved</string>
+    <string name="result_saved_muted">Saved, but Android muted the mic for %1$s</string>
+    <string name="error_start">Could not start recording: %1$s</string>
+    <string name="error_encoder">The video encoder stopped unexpectedly.</string>
+    <string name="error_empty">Nothing was recorded.</string>
+    <string name="error_audio_permission">Allow microphone access to record audio, or turn both audio options off.</string>
+    <string name="error_no_player">No app can play this video.</string>
+
+    <string name="channel_recording">Recording</string>
+    <string name="channel_warnings">Recording problems</string>
+    <string name="notification_recording">Recording screen</string>
+    <string name="notification_hint">Tap to open the app</string>
+    <string name="action_stop">Stop</string>
+    <string name="notification_saved">Recording saved</string>
+    <string name="notification_saved_hint">Tap to play</string>
+    <string name="notification_saved_muted">Mic was muted for %1$d s. Tap to check.</string>
+
+    <string name="warning_audio_unavailable_title">Some audio is not being recorded</string>
+    <string name="warning_audio_unavailable">Another app may be blocking the microphone or device audio. Stop and try again.</string>
+    <string name="warning_mic_off_title">Call audio is not being recorded</string>
+    <string name="warning_mic_off">Android never shares call audio internally. Turn on Microphone and use speaker mode.</string>
+    <string name="warning_call_access_title">Mic muted during this call</string>
+    <string name="warning_call_access">Turn on call access in Screen Recorder, then start recording again.</string>
+    <string name="warning_mic_muted_title">Microphone muted by Android</string>
+    <string name="warning_mic_muted">Another app is using the microphone. Your voice is not being recorded.</string>
+    <string name="warning_speaker_off_title">Turn on speaker</string>
+    <string name="warning_speaker_off">The other person is only recorded when the call plays through the speaker.</string>
+
+    <string name="tile_record">Record screen</string>
+    <string name="tile_stop">Stop recording</string>
+
+    <string name="call_access_service_label">Screen Recorder call access</string>
+    <string name="call_access_service_description">Lets Screen Recorder keep hearing the microphone during phone and internet calls. It reads nothing from the screen and receives no events.</string>
+</resources>
