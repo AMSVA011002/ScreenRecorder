@@ -69,7 +69,13 @@ jobs:
       - name: Build before booting the emulator
         id: build
         shell: bash
-        run: ./gradlew --stacktrace assembleDebug assembleRelease assembleDebugAndroidTest 2>&1 | tee build.log
+        # Retried because plugin downloads occasionally fail when jobs start together.
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew --stacktrace assembleDebug assembleRelease assembleDebugAndroidTest 2>&1 | tee build.log && exit 0
+            sleep $((attempt * 30))
+          done
+          exit 1
 
       - name: Explain build failure
         if: failure() && steps.build.outcome == 'failure'

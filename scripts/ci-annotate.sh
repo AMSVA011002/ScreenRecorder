@@ -15,6 +15,7 @@ emit() { # <title> <body>
 if [ -f "$log" ]; then
     emit "Compiler errors" "$(grep -E '^e: |: error:|^error:|AAPT|Unresolved reference' "$log" | head -40)"
     emit "Gradle failure" "$(sed -n '/What went wrong/,/Try:/p' "$log" | head -40)"
+    emit "Download errors" "$(grep -E 'Could not (GET|HEAD|download)|status code [0-9]+' "$log" | sort -u | head -15)"
     emit "Test failures" "$(grep -E -A10 '(Test|Tests)[^>]*> .* FAILED' "$log" | head -40)"
     emit "Log tail" "$(tail -n 30 "$log")"
 fi
