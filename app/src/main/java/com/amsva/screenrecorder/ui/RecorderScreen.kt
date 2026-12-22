@@ -1,9 +1,12 @@
 package com.amsva.screenrecorder.ui
 
+import android.app.StatusBarManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon as SystemIcon
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
@@ -11,6 +14,7 @@ import android.provider.Settings
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.annotation.DrawableRes
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -77,6 +81,7 @@ import com.amsva.screenrecorder.R
 import com.amsva.screenrecorder.call.CallRecordingAccessibilityService
 import com.amsva.screenrecorder.data.OptionsStore
 import com.amsva.screenrecorder.data.Recording
+import com.amsva.screenrecorder.launch.RecordTileService
 import com.amsva.screenrecorder.recorder.CaptureWarning
 import com.amsva.screenrecorder.recorder.Recorder
 import com.amsva.screenrecorder.recorder.RecorderState
@@ -144,10 +149,19 @@ fun RecorderScreen(
     }
 
     val permissionMessage = stringResource(R.string.error_audio_permission)
+    val appInfoLabel = stringResource(R.string.action_app_info)
     LaunchedEffect(audioPermissionDenied) {
         if (audioPermissionDenied) {
-            snackbar.showSnackbar(permissionMessage)
+            val choice = snackbar.showSnackbar(permissionMessage, appInfoLabel, duration = SnackbarDuration.Long)
+            if (choice == SnackbarResult.ActionPerformed) openAppInfo(context)
             onAudioPermissionMessageShown()
+        }
+    }
+
+    val tileAddedMessage = stringResource(R.string.tile_already_added)
+    fun addTile() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestTile(context) { scope.launch { snackbar.showSnackbar(tileAddedMessage) } }
         }
     }
 
@@ -175,7 +189,7 @@ fun RecorderScreen(
                     OptionsStore.save(context, it)
                 }
             }
-            item { CallCard(callAccess, onEnable = { explainCallAccess = true }) }
+            item { CallCard(callAccess, onEnable = { explainCallAccess = true }, onAddTile = ::addTile) }
             item { SectionTitle(R.string.section_recordings) }
             if (recordings.isEmpty()) {
                 item {
@@ -392,7 +406,7 @@ private fun AudioSwitch(
 }
 
 @Composable
-private fun CallCard(callAccess: Boolean, onEnable: () -> Unit) {
+private fun CallCard(callAccess: Boolean, onEnable: () -> Unit, onAddTile: () -> Unit) {
     Section(R.string.section_calls) {
         ListItem(
             headlineContent = {
@@ -432,6 +446,18 @@ private fun CallCard(callAccess: Boolean, onEnable: () -> Unit) {
                 )
             }
         }
+        // The tile starts a recording without leaving the call screen.
+        if (Build.VERSION.SDK_INT >= 33) {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.tile_prompt_title)) },
+                supportingContent = { Text(stringResource(R.string.tile_prompt_hint)) },
+                leadingContent = { Icon(painterResource(R.drawable.ic_record), contentDescription = null) },
+                trailingContent = {
+                    TextButton(onClick = onAddTile) { Text(stringResource(R.string.tile_prompt_add)) }
+                },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            )
+        }
     }
 }
 
@@ -468,6 +494,19 @@ private fun RecordingRow(recording: Recording, onPlay: () -> Unit, onShare: () -
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
+    }
+}
+
+// Asks the system to show its own "add this tile?" dialog.
+@RequiresApi(33)
+private fun requestTile(context: Context, onAlreadyAdded: () -> Unit) {
+    context.getSystemService(StatusBarManager::class.java).requestAddTileService(
+        ComponentName(context, RecordTileService::class.java),
+        context.getString(R.string.tile_record),
+        SystemIcon.createWithResource(context, R.drawable.ic_record),
+        context.mainExecutor,
+    ) { result ->
+        if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) onAlreadyAdded()
     }
 }
 

@@ -30,6 +30,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Installed directly from the APK, not from a store, so the debug key will do.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

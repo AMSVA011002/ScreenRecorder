@@ -64,6 +64,10 @@
     <string name="warning_speaker_off_title">Turn on speaker</string>
     <string name="warning_speaker_off">The other person is only recorded when the call plays through the speaker.</string>
 
+    <string name="tile_prompt_title">Start from any screen</string>
+    <string name="tile_prompt_hint">Add a Quick Settings tile to record during a call.</string>
+    <string name="tile_prompt_add">Add</string>
+    <string name="tile_already_added">The tile is already in Quick Settings.</string>
     <string name="tile_record">Record screen</string>
     <string name="tile_stop">Stop recording</string>
 
