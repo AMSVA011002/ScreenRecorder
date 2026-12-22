@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the on-device tests on the CI emulator. Publishes what they measured, and
-# small screenshots of the app, as annotations on the run page.
+# Runs the on-device tests on the CI emulator, then checks the release APK.
+# Publishes what was measured as annotations on the run page.
 set -u
 
 adb logcat -G 8M
@@ -11,14 +11,6 @@ adb logcat -d > logcat.txt
 
 measurements=$(grep -o 'DeviceTest: .*' logcat.txt | sed 's/^DeviceTest: //' | awk '{printf "%s%%0A", $0}')
 [ -n "$measurements" ] && echo "::notice title=Device test measurements::${measurements}"
-
-# The app while recording and afterwards, side by side. Annotations are limited
-# in size, so the image is sent in pieces.
-if adb pull /data/local/tmp/recording.png . >/dev/null && adb pull /data/local/tmp/home.png . >/dev/null; then
-    command -v convert >/dev/null ||
-        { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null; }
-    convert recording.png \( -size 40x1 xc:white \) home.png +append -resize 720x -strip -quality 55 shots.jpg
-fi
 
 [ "$status" -ne 0 ] && bash scripts/ci-annotate.sh device.log logcat.txt
 

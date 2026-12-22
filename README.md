@@ -3,6 +3,8 @@
 A small Android app that records your screen together with the phone's sound and
 your microphone, including while you are on a call. Android 10 or newer.
 
+![The app while recording, and afterwards with the saved video](docs/screenshot.jpg)
+
 ## What gets recorded
 
 | | Recorded? |
@@ -24,22 +26,30 @@ Some phone makers mute the microphone during calls even then. Make a short test
 call and play it back before you rely on it. The app warns you when Android
 reports that it muted the microphone.
 
+Android's Advanced Protection mode may block call access.
+
 Recording calls is restricted by law in many places. Tell the other person when
 you need to.
 
 ## Install
 
+Install from a computer with `adb`, which comes with Google's
+[SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools):
+
 1. On GitHub, open **Actions**, pick the newest successful *Android CI* run and
    download **ScreenRecorder-apk** (you need to be signed in). Unzip it.
-2. Install it:
-   - **From a computer (recommended):** turn on USB debugging on the phone and
-     run `adb install ScreenRecorder-release.apk`.
-   - **On the phone:** open the APK. In some countries, including Singapore,
-     Google Play Protect blocks installing apps with accessibility access this
-     way. Use `adb` if that happens.
-3. If Android says **Restricted setting** when you turn on call access: open the
-   app's *App info*, tap ⋮, choose *Allow restricted settings* and try again.
-   This does not happen with `adb` installs.
+2. On the phone, tap *Build number* seven times (in *About phone*), then turn on
+   *USB debugging* in *Developer options*.
+3. Connect the phone and run `adb install ScreenRecorder-release.apk`.
+
+Opening the APK on the phone itself usually fails: Google Play Protect blocks
+apps with an accessibility service that come from a browser, chat app or file
+manager, in Singapore and most other countries. Installs with `adb` are also
+unaffected by Google's developer verification rules.
+
+If you installed another way and Android says **Restricted setting** when you
+turn on call access, open the app's *App info*, tap ⋮, choose *Allow restricted
+settings* and try again.
 
 Each CI build is signed with a new throwaway key. To update, uninstall the old
 version first. Your recordings stay in the gallery.
@@ -66,8 +76,8 @@ Android 15 and newer, and what was recorded is saved.
 
 The device tests play a tone and check that it is in the saved file. They also
 place a phone call, which is meant for an emulator, and check the microphone with
-call access on and off. CI runs them on Android 10, 15 and 16 emulators, then
-records with the release APK.
+call access on and off, and that locking the phone keeps the recording. CI runs
+them on Android 10, 15 and 16 emulators, then records with the release APK.
 
 ## Code map
 

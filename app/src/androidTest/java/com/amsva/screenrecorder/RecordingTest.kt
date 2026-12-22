@@ -22,6 +22,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -80,15 +81,23 @@ class RecordingTest {
         assertTrue("Device audio is silent: peak $peak", peak > 1_000)
     }
 
-    // Temporary: screenshots of the app with its default settings.
     @Test
-    fun takeScreenshots() {
+    fun lockingThePhoneEndsTheRecordingAndKeepsIt() {
+        // Android 15 QPR1 and newer stop screen capture when the phone locks.
+        assumeTrue(Build.VERSION.SDK_INT >= 36)
         Device.startRecording()
-        SystemClock.sleep(4_000)
-        shell("screencap -p /data/local/tmp/recording.png")
-        Device.stopRecording { RecorderService.stop(context) }
-        SystemClock.sleep(11_000) // Let the "saved" message leave.
-        shell("screencap -p /data/local/tmp/home.png")
+        SystemClock.sleep(3_000)
+        val result = try {
+            Device.stopRecording { shell("input keyevent KEYCODE_SLEEP") }
+        } finally {
+            shell("input keyevent KEYCODE_WAKEUP")
+            shell("wm dismiss-keyguard")
+        }
+
+        assertNull(result.error)
+        val tracks = Device.tracks(checkNotNull(result.uri))
+        Device.report("phone locked: saved tracks=$tracks")
+        assertTrue("$tracks", checkNotNull(tracks["video/avc"]) >= 2_000)
     }
 
     @Test

@@ -40,8 +40,6 @@ jobs:
           summary="size: $(du -h "$apk" | cut -f1)
           $("$aapt2" dump permissions "$apk")"
           echo "::notice title=APK::$(printf '%s' "$summary" | awk '{printf "%s%%0A", $0}')"
-          warnings=$(grep -h ': Warning:' app/build/reports/lint-results-debug.txt | sed 's|.*/app/||' | head -c 3900)
-          echo "::notice title=Lint warnings::$(printf '%s' "$warnings" | awk '{printf "%s%%0A", $0}')"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -60,7 +58,7 @@ jobs:
           - api-level: 29 # The oldest version the app supports.
           - api-level: 35
           - api-level: 36
-            profile: pixel_6 # A phone-sized screen for the screenshots.
+            profile: pixel_6 # A phone-sized screen.
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -85,11 +83,3 @@ jobs:
           arch: x86_64
           profile: ${{ matrix.profile }}
           script: bash scripts/device-test.sh
-
-      # Temporary: send the screenshot through annotations, 4 KB at a time.
-      - name: Screenshot, first half
-        if: ${{ !cancelled() && matrix.profile }}
-        run: base64 -w0 shots.jpg | fold -w 3900 | awk 'NR <= 10 {print "::notice title=Screenshot part " NR "::" $0}'
-      - name: Screenshot, second half
-        if: ${{ !cancelled() && matrix.profile }}
-        run: base64 -w0 shots.jpg | fold -w 3900 | awk 'NR > 10 && NR <= 20 {print "::notice title=Screenshot part " NR "::" $0}'
