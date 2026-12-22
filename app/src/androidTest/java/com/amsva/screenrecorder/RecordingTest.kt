@@ -69,7 +69,7 @@ class RecordingTest {
             Device.tap(By.desc(context.getString(R.string.record_stop)))
         }
         tone.release()
-        SystemClock.sleep(1_000)
+        SystemClock.sleep(11_000) // Let the "saved" message leave before the screenshot.
         shell("screencap -p /data/local/tmp/home.png")
 
         assertNull(result.error)

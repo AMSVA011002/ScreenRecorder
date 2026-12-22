@@ -42,7 +42,7 @@ you need to.
    This does not happen with `adb` installs.
 
 Each CI build is signed with a new throwaway key. To update, uninstall the old
-version first. Your recordings stay on the phone.
+version first. Your recordings stay in the gallery.
 
 ## Use
 

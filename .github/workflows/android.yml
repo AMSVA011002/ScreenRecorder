@@ -40,6 +40,8 @@ jobs:
           summary="size: $(du -h "$apk" | cut -f1)
           $("$aapt2" dump permissions "$apk")"
           echo "::notice title=APK::$(printf '%s' "$summary" | awk '{printf "%s%%0A", $0}')"
+          warnings=$(grep -h ': Warning:' app/build/reports/lint-results-debug.txt | sed 's|.*/app/||' | head -c 3900)
+          echo "::notice title=Lint warnings::$(printf '%s' "$warnings" | awk '{printf "%s%%0A", $0}')"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -54,8 +56,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Android 10 is the oldest version the app supports.
-        api-level: [29, 35, 36]
+        include:
+          - api-level: 29 # The oldest version the app supports.
+          - api-level: 35
+          - api-level: 36
+            profile: pixel_6 # A phone-sized screen for the screenshots.
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -78,4 +83,5 @@ jobs:
           api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
+          profile: ${{ matrix.profile }}
           script: bash scripts/device-test.sh

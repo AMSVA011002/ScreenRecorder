@@ -14,15 +14,11 @@ measurements=$(grep -o 'DeviceTest: .*' logcat.txt | sed 's/^DeviceTest: //' | a
 
 # The app while recording and afterwards, side by side. Annotations are limited
 # in size, so the image is sent in pieces.
-for name in recording home; do
-    adb pull "/data/local/tmp/$name.png" "$name.png" >/dev/null || echo "::warning::No screenshot '$name'"
-done
-command -v convert >/dev/null ||
-    { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null; }
-if convert recording.png home.png +append -resize 540x -strip -quality 50 shots.jpg 2>convert.log; then
-    base64 -w0 shots.jpg | fold -w 3900 | awk '{print "::notice title=Screenshot part " NR "::" $0}'
-else
-    echo "::warning title=Screenshots::$(head -c 500 convert.log | tr '\n' ' ')"
+if adb pull /data/local/tmp/recording.png . >/dev/null && adb pull /data/local/tmp/home.png . >/dev/null; then
+    command -v convert >/dev/null ||
+        { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null; }
+    convert recording.png \( -size 40x1 xc:white \) home.png +append -resize 720x -strip -quality 60 shots.jpg &&
+        base64 -w0 shots.jpg | fold -w 30000 | awk '{print "::notice title=Screenshot part " NR "::" $0}'
 fi
 
 [ "$status" -ne 0 ] && bash scripts/ci-annotate.sh device.log logcat.txt
