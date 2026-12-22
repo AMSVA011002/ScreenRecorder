@@ -63,14 +63,11 @@ class RecordingTest {
         Device.startRecording()
         val tone = Device.playTone()
         SystemClock.sleep(4_000)
-        shell("screencap -p /data/local/tmp/recording.png")
 
         val result = Device.stopRecording {
             Device.tap(By.desc(context.getString(R.string.record_stop)))
         }
         tone.release()
-        SystemClock.sleep(11_000) // Let the "saved" message leave before the screenshot.
-        shell("screencap -p /data/local/tmp/home.png")
 
         assertNull(result.error)
         val uri = checkNotNull(result.uri)
@@ -81,6 +78,17 @@ class RecordingTest {
         assertTrue("$tracks", checkNotNull(tracks["video/avc"]) >= 3_000)
         assertTrue("$tracks", checkNotNull(tracks["audio/mp4a-latm"]) >= 3_000)
         assertTrue("Device audio is silent: peak $peak", peak > 1_000)
+    }
+
+    // Temporary: screenshots of the app with its default settings.
+    @Test
+    fun takeScreenshots() {
+        Device.startRecording()
+        SystemClock.sleep(4_000)
+        shell("screencap -p /data/local/tmp/recording.png")
+        Device.stopRecording { RecorderService.stop(context) }
+        SystemClock.sleep(11_000) // Let the "saved" message leave.
+        shell("screencap -p /data/local/tmp/home.png")
     }
 
     @Test

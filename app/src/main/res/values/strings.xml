@@ -21,7 +21,7 @@
     <string name="call_access_off">Call recording is off</string>
     <string name="call_access_off_hint">Android mutes the microphone for other apps during calls. Turn on call access to record them.</string>
     <string name="call_access_enable">Turn on</string>
-    <string name="call_access_restricted_hint">If Android says “Restricted setting”, open App info, tap ⋮, choose “Allow restricted settings”, then turn it on again.</string>
+    <string name="call_access_restricted_hint">If Android said “Restricted setting”, open App info, tap the three-dot menu, choose “Allow restricted settings”, then turn it on again.</string>
     <string name="call_access_dialog_title">Turn on call access</string>
     <string name="call_access_dialog_text">Android only lets an app hear the microphone during a call if it has an accessibility service. This one does nothing else: it can\'t read your screen, and this app has no internet permission.\n\nOn the next screen, open “Screen Recorder call access” and switch it on.</string>
     <string name="action_open_settings">Open settings</string>

@@ -61,6 +61,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,6 +110,8 @@ fun RecorderScreen(
     var options by remember { mutableStateOf(OptionsStore.load(context)) }
     var callAccess by remember { mutableStateOf(false) }
     var explainCallAccess by remember { mutableStateOf(false) }
+    // Help for Android 13+ "restricted settings" only once turning it on was tried.
+    var triedCallAccess by rememberSaveable { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<Recording?>(null) }
 
     // Settings may have changed while we were away, and new recordings may exist.
@@ -189,7 +192,14 @@ fun RecorderScreen(
                     OptionsStore.save(context, it)
                 }
             }
-            item { CallCard(callAccess, onEnable = { explainCallAccess = true }, onAddTile = ::addTile) }
+            item {
+                CallCard(
+                    callAccess,
+                    showRestrictedHelp = triedCallAccess && Build.VERSION.SDK_INT >= 33,
+                    onEnable = { explainCallAccess = true },
+                    onAddTile = ::addTile,
+                )
+            }
             item { SectionTitle(R.string.section_recordings) }
             if (recordings.isEmpty()) {
                 item {
@@ -237,6 +247,7 @@ fun RecorderScreen(
             confirmButton = {
                 TextButton(onClick = {
                     explainCallAccess = false
+                    triedCallAccess = true
                     context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                 }) { Text(stringResource(R.string.action_open_settings)) }
             },
@@ -406,7 +417,12 @@ private fun AudioSwitch(
 }
 
 @Composable
-private fun CallCard(callAccess: Boolean, onEnable: () -> Unit, onAddTile: () -> Unit) {
+private fun CallCard(
+    callAccess: Boolean,
+    showRestrictedHelp: Boolean,
+    onEnable: () -> Unit,
+    onAddTile: () -> Unit,
+) {
     Section(R.string.section_calls) {
         ListItem(
             headlineContent = {
@@ -431,13 +447,13 @@ private fun CallCard(callAccess: Boolean, onEnable: () -> Unit, onAddTile: () ->
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(onClick = onEnable) { Text(stringResource(R.string.call_access_enable)) }
-                if (Build.VERSION.SDK_INT >= 33) {
+                if (showRestrictedHelp) {
                     TextButton(onClick = { openAppInfo(context) }) {
                         Text(stringResource(R.string.action_app_info))
                     }
                 }
             }
-            if (Build.VERSION.SDK_INT >= 33) {
+            if (showRestrictedHelp) {
                 Text(
                     stringResource(R.string.call_access_restricted_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -451,7 +467,7 @@ private fun CallCard(callAccess: Boolean, onEnable: () -> Unit, onAddTile: () ->
             ListItem(
                 headlineContent = { Text(stringResource(R.string.tile_prompt_title)) },
                 supportingContent = { Text(stringResource(R.string.tile_prompt_hint)) },
-                leadingContent = { Icon(painterResource(R.drawable.ic_record), contentDescription = null) },
+                leadingContent = { Icon(painterResource(R.drawable.ic_add_tile), contentDescription = null) },
                 trailingContent = {
                     TextButton(onClick = onAddTile) { Text(stringResource(R.string.tile_prompt_add)) }
                 },
