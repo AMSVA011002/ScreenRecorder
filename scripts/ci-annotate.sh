@@ -28,6 +28,6 @@ for result in app/build/outputs/androidTest-results/connected/{,*/}*.xml; do
 done
 
 if [ -f "$logcat" ]; then
-    emit "Device log" "$(grep -E ' [EW] (AndroidRuntime|RecorderService|AudioCapture|VideoEncoder|TileServices|TileLifecycleManager|CustomTile)| D RecordTile|TestRunner: (failed|java|junit|\s+at com\.amsva)' "$logcat" | tail -n 40)"
+    emit "Device log" "$(grep -E ' [EW] (AndroidRuntime|RecorderService|AudioCapture|VideoEncoder|TileServices|TileLifecycleManager|CustomTile)| D (RecordTile|CaptureLauncher)|TestRunner: (failed|java|junit|\s+at com\.amsva)' "$logcat" | tail -n 40)"
 fi
 exit 0

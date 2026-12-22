@@ -49,16 +49,19 @@ object Device {
     fun waitUntil(what: String, condition: () -> Boolean) {
         val deadline = SystemClock.elapsedRealtime() + TIMEOUT_MS
         while (!condition()) {
-            check(SystemClock.elapsedRealtime() < deadline) { "Timed out waiting for $what" }
+            check(SystemClock.elapsedRealtime() < deadline) { "Timed out waiting for $what; ${describeScreen()}" }
             SystemClock.sleep(100)
         }
     }
 
+    private fun describeScreen(): String {
+        val texts = ui.findObjects(By.text(Pattern.compile(".+"))).mapNotNull { it.text }.take(20)
+        return "${ui.currentPackageName} shows $texts"
+    }
+
     fun tap(selector: BySelector) {
-        val target = ui.wait(Until.findObject(selector), TIMEOUT_MS) ?: run {
-            val texts = ui.findObjects(By.text(Pattern.compile(".+"))).mapNotNull { it.text }.take(20)
-            error("Nothing matches $selector; ${ui.currentPackageName} shows $texts")
-        }
+        val target = ui.wait(Until.findObject(selector), TIMEOUT_MS)
+            ?: error("Nothing matches $selector; ${describeScreen()}")
         target.click()
     }
 
@@ -99,8 +102,13 @@ object Device {
     }
 
     private fun allowCapture() {
-        // The system's screen capture consent dialog.
-        tap(By.res("android", "button1"))
+        // The system's screen capture consent dialog. A tap can be lost while it
+        // is still animating in, so check that the dialog went away.
+        for (attempt in 1..3) {
+            tap(By.res("android", "button1"))
+            if (ui.wait(Until.gone(By.res("android", "button1")), 5_000)) break
+            report("consent tap $attempt had no effect")
+        }
         waitUntil("recording to start") {
             Recorder.lastResult.value?.error?.let { error(it) }
             Recorder.state.value is RecorderState.Recording

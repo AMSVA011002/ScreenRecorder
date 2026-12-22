@@ -65,8 +65,9 @@ version first. Your recordings stay in the gallery.
 - Videos are saved to `Movies/ScreenRecorder` and show up in your gallery.
 
 The screen is kept on while recording. Locking the phone ends the recording on
-Android 15 and newer. Newer versions may also end a recording that was started
-during a call when the call ends. Either way, what was recorded is saved.
+Android 15 and newer, and what was recorded is saved. On Android 16, if you
+start recording during a call, Android asks when the call ends whether to stop
+sharing your screen. *Stop sharing* saves the recording.
 
 ## Build
 

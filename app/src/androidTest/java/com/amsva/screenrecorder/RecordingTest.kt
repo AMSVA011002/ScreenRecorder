@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
 import com.amsva.screenrecorder.Device.context
 import com.amsva.screenrecorder.Device.shell
 import com.amsva.screenrecorder.call.CallRecordingAccessibilityService
@@ -37,6 +38,8 @@ class RecordingTest {
     fun setUp() {
         Device.ui.wakeUp()
         shell("wm dismiss-keyguard")
+        // A slow emulator can report System UI as not responding after booting.
+        Device.ui.findObject(By.text("Wait"))?.click()
         shell("pm grant ${context.packageName} android.permission.RECORD_AUDIO")
         if (Build.VERSION.SDK_INT >= 33) {
             shell("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS")
@@ -55,6 +58,7 @@ class RecordingTest {
         }
         shell("settings delete secure enabled_accessibility_services")
         shell("cmd statusbar collapse")
+        Device.ui.findObject(By.text("Stop sharing screen?"))?.let { Device.ui.pressBack() }
         RecordingStore.list(context).forEach { RecordingStore.delete(context, it.uri) }
     }
 
@@ -114,16 +118,13 @@ class RecordingTest {
     @Test
     fun aRecordingStartedDuringACallIsSavedAfterTheCallEnds() {
         duringAPhoneCall { Device.startRecordingFromTile() }
-        SystemClock.sleep(3_000)
 
-        // Newer Android versions can end such a recording themselves.
-        val endedByAndroid = Recorder.state.value == RecorderState.Idle
-        val result = if (endedByAndroid) {
-            checkNotNull(Recorder.lastResult.value)
-        } else {
-            Device.stopRecording { RecorderService.stop(context) }
+        // Android 16 asks whether to stop sharing the screen after such a call.
+        val asked = Device.ui.wait(Until.hasObject(By.text("Stop sharing")), 5_000)
+        val result = Device.stopRecording {
+            if (asked) Device.tap(By.text("Stop sharing")) else RecorderService.stop(context)
         }
-        Device.report("after the call: recording ended by Android=$endedByAndroid error=${result.error}")
+        Device.report("after the call: asked to stop sharing=$asked error=${result.error}")
         assertNull(result.error)
         assertNotNull(result.uri)
     }

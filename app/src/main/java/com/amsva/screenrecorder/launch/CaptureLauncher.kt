@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.os.Build
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import com.amsva.screenrecorder.data.OptionsStore
@@ -30,6 +31,7 @@ class CaptureLauncher(
     private val consent =
         activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val data = result.data
+            Log.d("CaptureLauncher", "Screen capture consent result ${result.resultCode}")
             if (result.resultCode == Activity.RESULT_OK && data != null) {
                 RecorderService.start(activity, result.resultCode, data, OptionsStore.load(activity))
                 onResult(LaunchOutcome.Started)
