@@ -6,11 +6,15 @@ import android.media.MediaMuxer
 import java.io.FileDescriptor
 import java.nio.ByteBuffer
 
+// Far longer than an audio encoder takes to start.
+private const val MAX_WAIT_FOR_AUDIO_US = 10_000_000L
+
 /**
  * Thread-safe wrapper around [MediaMuxer] for one video and an optional audio track.
  *
  * MediaMuxer can only start once every track has been added, so samples that
- * arrive earlier are held back. Timestamps are rebased to the start of the
+ * arrive earlier are held back, but not forever: if audio never appears, the
+ * video is saved without it. Timestamps are rebased to the start of the
  * recording and forced to increase within each track.
  */
 internal class Mp4Writer(
@@ -29,9 +33,10 @@ internal class Mp4Writer(
     private var started = false
     private var closed = false
 
+    /** Returns the new track, or -1 if it came too late to be part of the file. */
     @Synchronized
     fun addTrack(format: MediaFormat): Int {
-        check(!started && !closed) { "Tracks must be added before the muxer starts" }
+        if (started || closed) return -1
         val track = muxer.addTrack(format)
         addedTracks++
         if (format.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true) videoTrack = track
@@ -67,6 +72,10 @@ internal class Mp4Writer(
             pending += Sample(track, copy, rebased)
         }
         if (track == videoTrack) videoSamples++
+        if (!started && track == videoTrack && timestamp > MAX_WAIT_FOR_AUDIO_US) {
+            expectedTracks = addedTracks
+            startIfReady()
+        }
     }
 
     /**

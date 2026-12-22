@@ -39,7 +39,7 @@
     <string name="result_saved">Recording saved</string>
     <string name="result_saved_muted">Saved, but Android muted the mic for %1$s</string>
     <string name="error_start">Could not start recording: %1$s</string>
-    <string name="error_encoder">The video encoder stopped unexpectedly.</string>
+    <string name="error_encoder">Recording stopped early. Check that the phone has free space.</string>
     <string name="error_empty">Nothing was recorded.</string>
     <string name="error_audio_permission">Allow microphone access to record audio, or turn both audio options off.</string>
     <string name="error_no_player">No app can play this video.</string>

@@ -36,8 +36,15 @@ internal class VideoEncoder private constructor(
 
             override fun onOutputBufferAvailable(codec: MediaCodec, index: Int, info: MediaCodec.BufferInfo) {
                 val buffer = codec.getOutputBuffer(index)
-                if (buffer != null && track >= 0) writer.write(track, buffer, info)
+                // Writing fails when storage runs out, for example. Keep what is saved.
+                val written = runCatching {
+                    if (buffer != null && track >= 0) writer.write(track, buffer, info)
+                }
                 codec.releaseOutputBuffer(index, false)
+                written.onFailure {
+                    Log.e(TAG, "Could not write video", it)
+                    onFailure()
+                }
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) endOfStream.countDown()
             }
 
