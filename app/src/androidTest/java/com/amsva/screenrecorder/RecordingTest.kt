@@ -85,12 +85,15 @@ class RecordingTest {
     fun lockingThePhoneEndsTheRecordingAndKeepsIt() {
         // Android 15 QPR1 and newer stop screen capture when the phone locks.
         assumeTrue(Build.VERSION.SDK_INT >= 36)
-        Device.startRecording()
-        SystemClock.sleep(3_000)
+        // Emulators have no lock screen until a PIN is set.
+        shell("locksettings set-pin 1234")
         val result = try {
+            Device.startRecording()
+            SystemClock.sleep(3_000)
             Device.stopRecording { shell("input keyevent KEYCODE_SLEEP") }
         } finally {
             shell("input keyevent KEYCODE_WAKEUP")
+            shell("locksettings clear --old 1234")
             shell("wm dismiss-keyguard")
         }
 
@@ -98,6 +101,23 @@ class RecordingTest {
         val tracks = Device.tracks(checkNotNull(result.uri))
         Device.report("phone locked: saved tracks=$tracks")
         assertTrue("$tracks", checkNotNull(tracks["video/avc"]) >= 2_000)
+    }
+
+    @Test
+    fun aRecordingStartedDuringACallIsSavedAfterTheCallEnds() {
+        duringAPhoneCall { Device.startRecordingFromTile() }
+        SystemClock.sleep(3_000)
+
+        // Newer Android versions can end such a recording themselves.
+        val endedByAndroid = Recorder.state.value == RecorderState.Idle
+        val result = if (endedByAndroid) {
+            checkNotNull(Recorder.lastResult.value)
+        } else {
+            Device.stopRecording { RecorderService.stop(context) }
+        }
+        Device.report("after the call: recording ended by Android=$endedByAndroid error=${result.error}")
+        assertNull(result.error)
+        assertNotNull(result.uri)
     }
 
     @Test

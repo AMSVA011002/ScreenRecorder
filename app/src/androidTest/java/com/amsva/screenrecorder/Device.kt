@@ -21,6 +21,7 @@ import com.amsva.screenrecorder.recorder.Recorder
 import com.amsva.screenrecorder.recorder.RecorderState
 import com.amsva.screenrecorder.recorder.RecordingResult
 import java.nio.ByteOrder
+import java.util.regex.Pattern
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -54,8 +55,10 @@ object Device {
     }
 
     fun tap(selector: BySelector) {
-        val target = ui.wait(Until.findObject(selector), TIMEOUT_MS)
-            ?: error("Nothing matches $selector; the screen shows ${ui.currentPackageName}")
+        val target = ui.wait(Until.findObject(selector), TIMEOUT_MS) ?: run {
+            val texts = ui.findObjects(By.text(Pattern.compile(".+"))).mapNotNull { it.text }.take(20)
+            error("Nothing matches $selector; ${ui.currentPackageName} shows $texts")
+        }
         target.click()
     }
 
@@ -78,9 +81,14 @@ object Device {
     /** Taps the Quick Settings tile, the way to start without leaving a call. */
     fun startRecordingFromTile() {
         shell("cmd statusbar add-tile $tile")
-        shell("cmd statusbar expand-settings")
-        SystemClock.sleep(2_000)
-        shell("cmd statusbar click-tile $tile")
+        // System UI needs a moment to set up a new tile: tap again if it was not ready.
+        for (attempt in 1..3) {
+            shell("cmd statusbar expand-settings")
+            SystemClock.sleep(2_000)
+            shell("cmd statusbar click-tile $tile")
+            if (ui.wait(Until.hasObject(By.res("android", "button1")), 10_000)) break
+            report("no consent dialog after tile tap $attempt")
+        }
         allowCapture()
     }
 

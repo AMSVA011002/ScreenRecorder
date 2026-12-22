@@ -20,7 +20,8 @@ headset, only your own voice is recorded.
 
 Android also mutes the microphone for ordinary apps during calls. The app has an
 optional **call access** switch for this: an accessibility service that receives
-no events and cannot read the screen. The app has no internet permission.
+no events and cannot read the screen. The app has no internet permission. Turn it
+on before you need it, because Android may block that during a call.
 
 Some phone makers mute the microphone during calls even then. Make a short test
 call and play it back before you rely on it. The app warns you when Android
@@ -64,7 +65,8 @@ version first. Your recordings stay in the gallery.
 - Videos are saved to `Movies/ScreenRecorder` and show up in your gallery.
 
 The screen is kept on while recording. Locking the phone ends the recording on
-Android 15 and newer, and what was recorded is saved.
+Android 15 and newer. Newer versions may also end a recording that was started
+during a call when the call ends. Either way, what was recorded is saved.
 
 ## Build
 
@@ -76,8 +78,9 @@ Android 15 and newer, and what was recorded is saved.
 
 The device tests play a tone and check that it is in the saved file. They also
 place a phone call, which is meant for an emulator, and check the microphone with
-call access on and off, and that locking the phone keeps the recording. CI runs
-them on Android 10, 15 and 16 emulators, then records with the release APK.
+call access on and off, and that the recording survives the end of a call and the
+phone being locked. CI runs them on Android 10, 15 and 16 emulators, then records
+with the release APK.
 
 ## Code map
 
