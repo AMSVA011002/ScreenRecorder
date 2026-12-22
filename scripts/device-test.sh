@@ -17,8 +17,7 @@ measurements=$(grep -o 'DeviceTest: .*' logcat.txt | sed 's/^DeviceTest: //' | a
 if adb pull /data/local/tmp/recording.png . >/dev/null && adb pull /data/local/tmp/home.png . >/dev/null; then
     command -v convert >/dev/null ||
         { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null; }
-    convert recording.png \( -size 40x1 xc:white \) home.png +append -resize 720x -strip -quality 60 shots.jpg &&
-        base64 -w0 shots.jpg | fold -w 30000 | awk '{print "::notice title=Screenshot part " NR "::" $0}'
+    convert recording.png \( -size 40x1 xc:white \) home.png +append -resize 720x -strip -quality 55 shots.jpg
 fi
 
 [ "$status" -ne 0 ] && bash scripts/ci-annotate.sh device.log logcat.txt

@@ -1,6 +1,7 @@
 package com.amsva.screenrecorder.data
 
 import android.content.Context
+import androidx.core.content.edit
 import com.amsva.screenrecorder.recorder.RecordingOptions
 
 /** Remembers the audio switches, shared by the app screen and the quick settings tile. */
@@ -20,9 +21,9 @@ object OptionsStore {
     }
 
     fun save(context: Context, options: RecordingOptions) {
-        preferences(context).edit()
-            .putBoolean(DEVICE_AUDIO, options.deviceAudio)
-            .putBoolean(MICROPHONE, options.microphone)
-            .apply()
+        preferences(context).edit {
+            putBoolean(DEVICE_AUDIO, options.deviceAudio)
+            putBoolean(MICROPHONE, options.microphone)
+        }
     }
 }

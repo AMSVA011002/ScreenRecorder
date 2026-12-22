@@ -85,3 +85,11 @@ jobs:
           arch: x86_64
           profile: ${{ matrix.profile }}
           script: bash scripts/device-test.sh
+
+      # Temporary: send the screenshot through annotations, 4 KB at a time.
+      - name: Screenshot, first half
+        if: ${{ !cancelled() && matrix.profile }}
+        run: base64 -w0 shots.jpg | fold -w 3900 | awk 'NR <= 10 {print "::notice title=Screenshot part " NR "::" $0}'
+      - name: Screenshot, second half
+        if: ${{ !cancelled() && matrix.profile }}
+        run: base64 -w0 shots.jpg | fold -w 3900 | awk 'NR > 10 && NR <= 20 {print "::notice title=Screenshot part " NR "::" $0}'
