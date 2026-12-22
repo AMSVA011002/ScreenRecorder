@@ -83,46 +83,75 @@ class RecordingTest {
     }
 
     @Test
-    fun withCallAccessTheMicrophoneStaysLiveDuringAPhoneCall() {
-        val component = "${context.packageName}/${CallRecordingAccessibilityService::class.java.name}"
-        shell("settings put secure enabled_accessibility_services $component")
-        shell("settings put secure accessibility_enabled 1")
-        Device.waitUntil("call access") { CallRecordingAccessibilityService.isEnabled(context) }
-        SystemClock.sleep(2_000)
+    fun withCallAccessTheMicStaysLiveWhenACallComesDuringARecording() {
+        enableCallAccess()
+        Device.startRecording()
+        val (during, result) = duringAPhoneCall { statusAndResult() }
+        assertMicStayedLive("recording then call", during, result)
+    }
 
-        val (during, result) = recordThroughAPhoneCall()
-
-        Device.report("call with access: ${during.status} warning=${during.warning} muted=${result.mutedMicMillis}ms")
-        assertTrue(during.status.inCall)
-        assertTrue(during.status.micAvailable)
-        assertFalse("Android muted the microphone", during.status.micSilenced)
-        assertTrue("Muted for ${result.mutedMicMillis} ms", result.mutedMicMillis < 1_000)
-        assertNotNull(result.uri)
+    @Test
+    fun withCallAccessTheMicStaysLiveWhenRecordingStartsDuringACall() {
+        enableCallAccess()
+        val (during, result) = duringAPhoneCall {
+            Device.startRecording()
+            statusAndResult()
+        }
+        assertMicStayedLive("call then recording", during, result)
     }
 
     @Test
     fun withoutCallAccessTheAppReportsThatTheMicrophoneIsMuted() {
-        val (during, result) = recordThroughAPhoneCall()
+        // Recording starts during the call: Android 10 only rechecks who may
+        // use the microphone when something like a new recording happens.
+        val (during, result) = duringAPhoneCall {
+            Device.startRecording()
+            statusAndResult()
+        }
 
-        Device.report("call without access: ${during.status} warning=${during.warning} muted=${result.mutedMicMillis}ms")
+        report("call without access", during, result)
         assertTrue(during.status.inCall)
         assertTrue("Expected Android to mute the microphone", during.status.micSilenced)
         assertEquals(CaptureWarning.CallAccessNeeded, during.warning)
         assertTrue("Muted for ${result.mutedMicMillis} ms", result.mutedMicMillis >= 2_000)
     }
 
-    private fun recordThroughAPhoneCall(): Pair<RecorderState.Recording, RecordingResult> {
-        Device.startRecording()
+    private fun enableCallAccess() {
+        val component = "${context.packageName}/${CallRecordingAccessibilityService::class.java.name}"
+        shell("settings put secure enabled_accessibility_services $component")
+        shell("settings put secure accessibility_enabled 1")
+        Device.waitUntil("call access") { CallRecordingAccessibilityService.isEnabled(context) }
+        SystemClock.sleep(2_000)
+    }
+
+    private fun <T> duringAPhoneCall(block: () -> T): T {
         try {
             shell("am start -a android.intent.action.CALL -d tel:5550100")
             Device.waitUntil("the call to start") { audio.mode == AudioManager.MODE_IN_CALL }
-            SystemClock.sleep(6_000)
-            val during = Recorder.state.value as RecorderState.Recording
-            val result = Device.stopRecording { RecorderService.stop(context) }
-            return during to result
+            SystemClock.sleep(3_000) // Let the call screen settle.
+            return block()
         } finally {
             shell("input keyevent KEYCODE_ENDCALL")
             Device.waitUntil("the call to end") { audio.mode == AudioManager.MODE_NORMAL }
         }
+    }
+
+    private fun statusAndResult(): Pair<RecorderState.Recording, RecordingResult> {
+        SystemClock.sleep(6_000)
+        val during = Recorder.state.value as RecorderState.Recording
+        return during to Device.stopRecording { RecorderService.stop(context) }
+    }
+
+    private fun report(name: String, during: RecorderState.Recording, result: RecordingResult) {
+        Device.report("$name: ${during.status} warning=${during.warning} muted=${result.mutedMicMillis}ms")
+    }
+
+    private fun assertMicStayedLive(name: String, during: RecorderState.Recording, result: RecordingResult) {
+        report("call with access, $name", during, result)
+        assertTrue(during.status.inCall)
+        assertTrue(during.status.micAvailable)
+        assertFalse("Android muted the microphone", during.status.micSilenced)
+        assertTrue("Muted for ${result.mutedMicMillis} ms", result.mutedMicMillis < 1_000)
+        assertNotNull(result.uri)
     }
 }

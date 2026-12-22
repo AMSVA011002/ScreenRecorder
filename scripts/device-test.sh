@@ -12,12 +12,15 @@ adb logcat -d > logcat.txt
 measurements=$(grep -o 'DeviceTest: .*' logcat.txt | sed 's/^DeviceTest: //' | awk '{printf "%s%%0A", $0}')
 [ -n "$measurements" ] && echo "::notice title=Device test measurements::${measurements}"
 
+# The app while recording and afterwards, side by side. Annotations are limited
+# in size, so the image is sent in pieces.
 for name in recording home; do
-    if adb pull "/data/local/tmp/$name.png" "$name.png" >/dev/null 2>&1; then
-        convert "$name.png" -resize 360x -strip -quality 60 "$name.jpg" &&
-            echo "::notice title=Screenshot $name::$(base64 -w0 "$name.jpg")"
-    fi
+    adb pull "/data/local/tmp/$name.png" "$name.png" >/dev/null || echo "::warning::No screenshot '$name'"
 done
+if [ -f recording.png ] && [ -f home.png ]; then
+    convert recording.png home.png +append -resize 540x -strip -quality 50 shots.jpg &&
+        base64 -w0 shots.jpg | fold -w 3900 | awk '{print "::notice title=Screenshot part " NR "::" $0}'
+fi
 
 [ "$status" -ne 0 ] && bash scripts/ci-annotate.sh device.log logcat.txt
 exit "$status"

@@ -33,6 +33,14 @@ jobs:
         if: failure()
         run: bash scripts/ci-annotate.sh build.log
 
+      - name: Show what the APK may access
+        run: |
+          apk=app/build/outputs/apk/debug/ScreenRecorder-debug.apk
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -n 1)
+          summary="size: $(du -h "$apk" | cut -f1)
+          $("$aapt2" dump permissions "$apk")"
+          echo "::notice title=APK::$(printf '%s' "$summary" | awk '{printf "%s%%0A", $0}')"
+
       - uses: actions/upload-artifact@v7
         with:
           name: ScreenRecorder-apk
