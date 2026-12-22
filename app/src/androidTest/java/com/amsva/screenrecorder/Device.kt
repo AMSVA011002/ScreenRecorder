@@ -54,7 +54,8 @@ object Device {
     }
 
     fun tap(selector: BySelector) {
-        val target = ui.wait(Until.findObject(selector), TIMEOUT_MS) ?: error("Nothing matches $selector")
+        val target = ui.wait(Until.findObject(selector), TIMEOUT_MS)
+            ?: error("Nothing matches $selector; the screen shows ${ui.currentPackageName}")
         target.click()
     }
 
@@ -69,6 +70,26 @@ object Device {
     fun startRecording() {
         openApp()
         tap(By.desc(context.getString(R.string.record_start)))
+        allowCapture()
+    }
+
+    private val tile = "${context.packageName}/com.amsva.screenrecorder.launch.RecordTileService"
+
+    /** Taps the Quick Settings tile, the way to start without leaving a call. */
+    fun startRecordingFromTile() {
+        shell("cmd statusbar add-tile $tile")
+        shell("cmd statusbar expand-settings")
+        SystemClock.sleep(2_000)
+        shell("cmd statusbar click-tile $tile")
+        allowCapture()
+    }
+
+    fun removeTile() {
+        shell("cmd statusbar remove-tile $tile")
+        shell("cmd statusbar collapse")
+    }
+
+    private fun allowCapture() {
         // The system's screen capture consent dialog.
         tap(By.res("android", "button1"))
         waitUntil("recording to start") {

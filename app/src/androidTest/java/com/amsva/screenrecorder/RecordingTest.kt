@@ -52,6 +52,7 @@ class RecordingTest {
             Device.waitUntil("the recorder to stop") { Recorder.state.value == RecorderState.Idle }
         }
         shell("settings delete secure enabled_accessibility_services")
+        Device.removeTile()
         RecordingStore.list(context).forEach { RecordingStore.delete(context, it.uri) }
     }
 
@@ -91,21 +92,23 @@ class RecordingTest {
     }
 
     @Test
-    fun withCallAccessTheMicStaysLiveWhenRecordingStartsDuringACall() {
+    fun withCallAccessTheMicStaysLiveWhenTheTileStartsRecordingDuringACall() {
         enableCallAccess()
         val (during, result) = duringAPhoneCall {
-            Device.startRecording()
+            Device.startRecordingFromTile()
             statusAndResult()
         }
-        assertMicStayedLive("call then recording", during, result)
+        assertMicStayedLive("tile during call", during, result)
     }
 
     @Test
     fun withoutCallAccessTheAppReportsThatTheMicrophoneIsMuted() {
-        // Recording starts during the call: Android 10 only rechecks who may
-        // use the microphone when something like a new recording happens.
+        // Microphone only: Android 10 decides per app, so allowed device audio
+        // capture would keep the microphone open there too. Recording starts
+        // during the call because Android 10 does not recheck when a call begins.
+        OptionsStore.save(context, RecordingOptions(deviceAudio = false, microphone = true))
         val (during, result) = duringAPhoneCall {
-            Device.startRecording()
+            Device.startRecordingFromTile()
             statusAndResult()
         }
 

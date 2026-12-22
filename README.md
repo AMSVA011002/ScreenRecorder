@@ -33,7 +33,7 @@ you need to.
    download **ScreenRecorder-apk** (you need to be signed in). Unzip it.
 2. Install it:
    - **From a computer (recommended):** turn on USB debugging on the phone and
-     run `adb install ScreenRecorder-debug.apk`.
+     run `adb install ScreenRecorder-release.apk`.
    - **On the phone:** open the APK. In some countries, including Singapore,
      Google Play Protect blocks installing apps with accessibility access this
      way. Use `adb` if that happens.
@@ -48,8 +48,9 @@ version first. Your recordings stay on the phone.
 
 - Tap the red button and allow screen capture. Android asks every time.
 - Stop from the notification, the app, or the Quick Settings tile.
-- Add the **Record screen** tile (swipe down twice, then edit) to start
-  recording without leaving a call or another app.
+- Add the **Record screen** tile to start recording without leaving a call or
+  another app. On Android 13+, tap *Add* in the app; on older versions, swipe
+  down twice and edit the tiles.
 - Videos are saved to `Movies/ScreenRecorder` and show up in your gallery.
 
 The screen is kept on while recording. Locking the phone ends the recording on
@@ -65,7 +66,8 @@ Android 15 and newer, and what was recorded is saved.
 
 The device tests play a tone and check that it is in the saved file. They also
 place a phone call, which is meant for an emulator, and check the microphone with
-call access on and off. CI runs them on Android 10 and Android 15 emulators.
+call access on and off. CI runs them on Android 10, 15 and 16 emulators, then
+records with the release APK.
 
 ## Code map
 

@@ -27,7 +27,7 @@ jobs:
 
       - name: Unit tests, lint and APKs
         shell: bash
-        run: ./gradlew --stacktrace testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest 2>&1 | tee build.log
+        run: ./gradlew --stacktrace testDebugUnitTest lintDebug assembleDebug assembleRelease assembleDebugAndroidTest 2>&1 | tee build.log
 
       - name: Explain failure
         if: failure()
@@ -35,7 +35,7 @@ jobs:
 
       - name: Show what the APK may access
         run: |
-          apk=app/build/outputs/apk/debug/ScreenRecorder-debug.apk
+          apk=app/build/outputs/apk/release/ScreenRecorder-release.apk
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -n 1)
           summary="size: $(du -h "$apk" | cut -f1)
           $("$aapt2" dump permissions "$apk")"
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: ScreenRecorder-apk
-          path: app/build/outputs/apk/debug/ScreenRecorder-debug.apk
+          path: app/build/outputs/apk/release/ScreenRecorder-release.apk
           if-no-files-found: error
 
   device-tests:
@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       matrix:
         # Android 10 is the oldest version the app supports.
-        api-level: [29, 35]
+        api-level: [29, 35, 36]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -64,7 +64,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
       - name: Build before booting the emulator
-        run: ./gradlew assembleDebug assembleDebugAndroidTest
+        run: ./gradlew assembleDebug assembleRelease assembleDebugAndroidTest
 
       - name: Enable KVM
         run: |
